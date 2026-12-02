@@ -5,8 +5,8 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html)});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}`;
-try{for(const [name,type] of Object.entries({chromium,webkit})){
- const browser=await type.launch({headless:true});const context=await browser.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,timezoneId:'America/Los_Angeles'});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{for(const [name,type] of Object.entries({chromium,webkit}).filter(([name])=>!process.env.TEST_BROWSER||process.env.TEST_BROWSER===name)){
+ const browser=await type.launch({headless:true,...(name==='chromium'&&process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,timezoneId:'America/Los_Angeles'});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const legacy={answers:[{id:0,mode:'tf',ok:false,date:'2026-11-14T14:59:59Z'},{id:0,mode:'mc',ok:true,date:'2026-11-14T15:00:00Z'}],sessions:[{date:'2026-11-14T15:00:00Z',mode:'tf',review:false,count:2,correct:1}],wrong:[]};
  await page.addInitScript(d=>localStorage.setItem('fp-study-2-v1',JSON.stringify(d)),legacy);await page.goto(url);
  assert.equal(await page.evaluate(()=>data.answers.length),2);assert.deepEqual(await page.evaluate(()=>data.cycleSeen),[0]);
